@@ -1,0 +1,26 @@
+name: Dependency Audit
+
+on:
+  pull_request:
+    paths:
+      - "**/uv.lock"
+      - ".osv-scanner.toml"
+      - ".github/workflows/dependency-audit.yml"
+  schedule:
+    - cron: "23 7 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: dependency-audit-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  dependency-audit:
+    permissions:
+      contents: read
+    # yamllint disable-line rule:line-length
+    uses: pretty-good-software-org/ci-shared/.github/workflows/dependency-audit.yaml@06ea1a3118c55bffc84a48babd615d4466b4b584
+    with:
+      runs_on: '["self-hosted", "Linux", "X64"]'
