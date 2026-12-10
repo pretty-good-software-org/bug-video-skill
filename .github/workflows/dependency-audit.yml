@@ -23,4 +23,4 @@ jobs:
     # yamllint disable-line rule:line-length
     uses: pretty-good-software-org/ci-shared/.github/workflows/dependency-audit.yaml@06ea1a3118c55bffc84a48babd615d4466b4b584
     with:
-      runs_on: '["self-hosted", "Linux", "X64"]'
+      runs_on: '["ubuntu-latest"]'
