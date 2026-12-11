@@ -26,5 +26,12 @@ jobs:
         with:
           persist-credentials: false
       - name: Run dependency audit
-        # yamllint disable-line rule:line-length
-        uses: docker://ghcr.io/pretty-good-software-org/dependency-audit@sha256:88f6b0f8d57ee93bf1cc4ad9af0efa8960de1372f6b3704164bd6ee7d0d30ba6
+        # yamllint disable rule:line-length
+        run: |
+          docker run --rm \
+            -e GITHUB_STEP_SUMMARY=/tmp/summary.md \
+            -v "${GITHUB_WORKSPACE}:/work:ro" \
+            -v "${GITHUB_STEP_SUMMARY}:/tmp/summary.md" \
+            -w /work \
+            ghcr.io/pretty-good-software-org/dependency-audit@sha256:88f6b0f8d57ee93bf1cc4ad9af0efa8960de1372f6b3704164bd6ee7d0d30ba6
+        # yamllint enable rule:line-length
