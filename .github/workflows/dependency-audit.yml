@@ -2,12 +2,9 @@ name: Dependency Audit
 
 on:
   pull_request:
-    paths:
-      - "**/uv.lock"
-      - ".osv-scanner.toml"
-      - ".github/workflows/dependency-audit.yml"
   schedule:
-    - cron: "23 7 * * *"
+    # Weekly on Monday at 06:00 UTC.
+    - cron: "0 6 * * 1"
   workflow_dispatch:
 
 permissions: {}
@@ -18,9 +15,16 @@ concurrency:
 
 jobs:
   dependency-audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
-    # yamllint disable-line rule:line-length
-    uses: pretty-good-software-org/ci-shared/.github/workflows/dependency-audit.yaml@06ea1a3118c55bffc84a48babd615d4466b4b584
-    with:
-      runs_on: '["ubuntu-latest"]'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run dependency audit
+        # yamllint disable-line rule:line-length
+        uses: docker://ghcr.io/pretty-good-software-org/dependency-audit@sha256:88f6b0f8d57ee93bf1cc4ad9af0efa8960de1372f6b3704164bd6ee7d0d30ba6
