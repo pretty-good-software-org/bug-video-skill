@@ -1,0 +1,77 @@
+name: Actions Security
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  audit:
+    name: Actions security
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Run pinned Zizmor
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          readonly zizmor_version="1.33.1"
+          readonly target="x86_64-unknown-linux-gnu"
+          readonly expected_sha="3e6a301c7a820a2501915f5a9de8c0486da82bdec7965f068477538a98743d43"
+
+          tmp="$(mktemp -d "${RUNNER_TEMP:-/tmp}/zizmor.XXXXXX")"
+          trap 'rm -rf -- "$tmp"' EXIT
+
+          archive="${tmp}/zizmor.tar.gz"
+          bin="${tmp}/zizmor"
+          out="${tmp}/report.txt"
+          url="https://github.com/zizmorcore/zizmor/releases/download/v${zizmor_version}/zizmor-${target}.tar.gz"
+
+          curl --connect-timeout 10 --fail --location --max-time 120 \
+            --proto '=https' --retry 3 --retry-all-errors --retry-delay 2 \
+            --tlsv1.2 --output "$archive" "$url"
+
+          actual_sha="$(sha256sum "$archive" | awk '{print $1}')"
+          if [[ "$actual_sha" != "$expected_sha" ]]; then
+            printf 'Zizmor checksum mismatch: %s\n' "$actual_sha" >&2
+            exit 1
+          fi
+
+          tar -xzf "$archive" -C "$tmp" zizmor
+          chmod +x "$bin"
+
+          rc=0
+          "$bin" --no-progress --min-severity=high --format=github --offline .github/workflows >"$out" || rc=$?
+          cat "$out"
+
+          if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+            {
+              echo "### Actions Security Audit (Zizmor — min-severity: high)"
+              echo
+              if [ "$rc" -eq 0 ]; then
+                echo 'No findings at or above `high` severity.'
+              else
+                echo "Zizmor exited with status ${rc}."
+              fi
+              if [ -s "$out" ]; then
+                echo
+                echo '```text'
+                cat "$out"
+                echo '```'
+              fi
+              echo
+            } >>"$GITHUB_STEP_SUMMARY"
+          fi
+
+          exit "$rc"
