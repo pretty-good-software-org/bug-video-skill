@@ -60,7 +60,7 @@ jobs:
               echo "### Actions Security Audit (Zizmor — min-severity: high)"
               echo
               if [ "$rc" -eq 0 ]; then
-                echo 'No findings at or above `high` severity.'
+                echo "No findings at or above \`high\` severity."
               else
                 echo "Zizmor exited with status ${rc}."
               fi
