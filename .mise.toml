@@ -10,19 +10,19 @@ experimental = true
 compile = false
 
 [tools]
-shellcheck = "0.11.0"
-"aqua:google/osv-scanner" = "2.6.0"
-"github:miniscruff/changie" = "1.24.0"
+shellcheck = "0.12.0"
+"aqua:google/osv-scanner" = "2.7.1"
+"github:miniscruff/changie" = "v1.27.0"
 cocogitto = "6.5.0"
-actionlint = "1.7.11"
+actionlint = "1.7.12"
 yamllint = "1.38.0"
-rumdl = "0.2.38"
+rumdl = "v0.4.2"
 "pipx:pre-commit-hooks" = "6.0.0"
 # APM v0.26.0 has no GitHub artifact attestations; its locked checksums are
 # the deliberate provenance exception for this tool.
-"github:microsoft/apm" = "0.26.0"
-python = "3.10.18"
-uv = "0.11.26"
+"github:microsoft/apm" = "v0.40.1"
+python = "3.15.3"
+uv = "0.13.14"
 
 [env]
 # uv otherwise prefers its separately managed Python installation over the
