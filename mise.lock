@@ -180,10 +180,6 @@ checksum = "sha256:4ffd88cb50b2ad382b609318a41be81e7d29a750be7607fab7024e76cccb6
 url = "https://github.com/miniscruff/changie/releases/download/v1.24.0/changie_1.24.0_darwin_amd64.tar.gz"
 url_api = "https://api.github.com/repos/miniscruff/changie/releases/assets/319542130"
 
-[[tools."pipx:pre-commit-hooks"]]
-version = "6.0.0"
-backend = "pipx:pre-commit-hooks"
-
 [[tools.python]]
 version = "3.10.18"
 backend = "core:python"
