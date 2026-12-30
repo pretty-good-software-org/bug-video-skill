@@ -2,7 +2,15 @@ pre-commit:
   parallel: true
   commands:
     whitespace-and-conflicts:
-      run: git diff --cached --check
+      run: |
+        git diff --cached --check || exit 1
+        for f in {staged_files}; do
+          [ -f "$f" ] || continue
+          if grep -Hn -E '^(<{7} |={7}$|>{7} )' -- "$f"; then
+            echo "$f: merge conflict markers found"
+            exit 1
+          fi
+        done
       fail_text: "trailing whitespace or merge conflict markers found"
 
     end-of-file:
@@ -10,12 +18,16 @@ pre-commit:
       run: |
         for f in {staged_files}; do
           [ -f "$f" ] || continue
-          if [ -s "$f" ] && [ -n "$(tail -c 1 "$f")" ]; then
+          if [ -s "$f" ] && [ -n "$(tail -c 1 -- "$f")" ]; then
             echo "$f: no newline at end of file"
             exit 1
           fi
+          if [ "$(wc -c < "$f")" -ge 2 ] && [ -z "$(tail -c 2 -- "$f" | tr -d '\n')" ]; then
+            echo "$f: multiple trailing newlines at end of file"
+            exit 1
+          fi
         done
-      fail_text: "files must end with newline"
+      fail_text: "files must end with a single newline"
 
     check-large-files:
       run: |
